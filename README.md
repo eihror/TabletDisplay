@@ -1,28 +1,28 @@
 # TabletDisplay
 
-Use um tablet Android como monitor espelhado ou estendido no **Linux com Hyprland**, por um cabo USB. O TabletDisplay cria e gerencia a saída virtual, executa o WayVNC em `127.0.0.1` e abre um túnel `adb reverse` para o [AVNC](https://github.com/gujjwal00/avnc) no tablet. O fluxo normal é feito pela interface gráfica, sem Wi-Fi, internet, ancoragem USB, Sunshine, Moonlight ou scrcpy.
+Use an Android tablet as a mirrored or extended display on **Linux with Hyprland** over a USB cable. TabletDisplay manages a virtual output, runs WayVNC on `127.0.0.1`, and creates an `adb reverse` tunnel for [AVNC](https://github.com/gujjwal00/avnc) on the tablet. The normal workflow is controlled through the GUI. It does not require Wi-Fi, internet access, USB tethering, Sunshine, Moonlight, or scrcpy.
 
-> **Estado: versão Linux 0.1.0 em validação.** A criação e a limpeza de sessões de espelhamento e extensão foram testadas no ambiente de desenvolvimento. Imagem e entrada no AVNC, ciclo automático de abertura/fechamento do AVNC, instalação dos pacotes e recuperação após falhas ainda precisam de validação completa em hardware. Windows ainda não possui backend funcional.
+> **Status: Linux 0.1.0 prerelease.** Creating and cleaning up mirror and extend sessions have been tested on the development machine. AVNC image and input, automatic AVNC launch and close, package installation, and crash recovery still need full hardware validation. Windows does not have a functional backend yet.
 
-## Requisitos
+## Requirements
 
-- Linux x86_64 com sessão **Hyprland/Wayland** ativa. Outros compositores e X11 ainda não são suportados.
-- `adb`, `wayvnc`, `hyprctl` e regras USB adequadas ao dispositivo.
-- Tablet Android com depuração USB ativada e autorização concedida ao computador; cabo USB que transporte dados.
-- [AVNC](https://github.com/gujjwal00/avnc) instalado no Android. O aplicativo Android próprio ainda não existe.
+- Linux x86_64 with an active **Hyprland/Wayland** session. Other compositors and X11 are not supported yet.
+- `adb`, `wayvnc`, `hyprctl`, and USB rules appropriate for your device.
+- An Android tablet with USB debugging enabled and authorized for the computer, plus a USB data cable.
+- [AVNC](https://github.com/gujjwal00/avnc) installed on Android. There is no TabletDisplay Android app yet.
 
-No Arch Linux:
+On Arch Linux:
 
 ```bash
 sudo pacman -S wayvnc android-tools android-udev
 adb devices -l
 ```
 
-O tablet precisa aparecer com estado `device`. Se aparecer `unauthorized`, aceite a autorização no Android. Se aparecer `no permissions`, confira as regras udev e reconecte o cabo. Não é necessário iniciar ADB TCP/IP.
+The tablet must appear with state `device`. If it shows `unauthorized`, accept the USB debugging prompt on Android. If it shows `no permissions`, check your udev rules and reconnect the cable. ADB TCP/IP is not needed.
 
-## Instalar no Linux
+## Install on Linux
 
-Os pacotes da versão `0.1.0` são `TabletDisplay_0.1.0_amd64.AppImage`, `TabletDisplay_0.1.0_amd64.deb` e `TabletDisplay-0.1.0-1.x86_64.rpm`. Eles são preparados localmente em `release-dist/v0.1.0/` e devem ser anexados como assets de uma GitHub Release pelo mantenedor. A branch de release, sozinha, não disponibiliza os instaladores para download. Após baixar os três arquivos e `SHA256SUMS` no mesmo diretório, confira:
+The `0.1.0` packages are `TabletDisplay_0.1.0_amd64.AppImage`, `TabletDisplay_0.1.0_amd64.deb`, and `TabletDisplay-0.1.0-1.x86_64.rpm`. The maintainer prepares them locally in `release-dist/v0.1.0/` and attaches them to a GitHub Release. The release branch alone does not provide downloadable installers. Download the three packages and `SHA256SUMS` into one directory, then verify them:
 
 ```bash
 sha256sum -c SHA256SUMS
@@ -30,18 +30,18 @@ sha256sum -c SHA256SUMS
 
 ### Arch Linux: AppImage
 
-Instale antes as dependências do sistema acima. No diretório onde está o arquivo:
+Install the system dependencies above first. In the directory containing the AppImage:
 
 ```bash
 chmod +x TabletDisplay_0.1.0_amd64.AppImage
 ./TabletDisplay_0.1.0_amd64.AppImage
 ```
 
-O AppImage inclui a interface, mas **não** substitui WayVNC, ADB, Hyprland, regras USB nem componentes Wayland do sistema. Ainda não há PKGBUILD.
+The AppImage contains the UI but does **not** replace WayVNC, ADB, Hyprland, USB rules, or the host's required Wayland components. There is no PKGBUILD yet.
 
 ### Debian/Ubuntu: DEB
 
-Somente em instalações que já tenham Hyprland e as dependências externas disponíveis. Esse pacote ainda não foi testado nessas distribuições.
+Use this only on systems that already have Hyprland and the external dependencies available. This package has not been tested on these distributions.
 
 ```bash
 sudo apt install ./TabletDisplay_0.1.0_amd64.deb
@@ -49,56 +49,56 @@ sudo apt install ./TabletDisplay_0.1.0_amd64.deb
 
 ### Fedora: RPM
 
-Também requer Hyprland, WayVNC, ADB e regras USB instalados separadamente. Esse pacote ainda não foi testado no Fedora.
+Hyprland, WayVNC, ADB, and USB rules must also be installed separately. This package has not been tested on Fedora.
 
 ```bash
 sudo dnf install ./TabletDisplay-0.1.0-1.x86_64.rpm
 ```
 
-Abra **TabletDisplay** pelo menu de aplicativos da sessão Hyprland. A página **Dependências** mostra as ferramentas ausentes.
+Launch **TabletDisplay** from the application menu in your Hyprland session. The **Dependencies** page reports missing tools.
 
-## Primeira conexão
+## First connection
 
-1. Conecte o tablet por USB, ative a depuração USB e autorize o computador no Android.
-2. Em **Dispositivos**, confirme que ele aparece como autorizado. Se houver vários, selecione o desejado.
-3. Em **Display**, escolha **Estender** ou **Espelhar**, monitor de origem, resolução, escala, taxa de atualização e posição. A sugestão inicial é 1920 × 1200, 125%, 60 Hz, à direita.
-4. Clique em **Conectar tablet** no Dashboard ou Display. O aplicativo escolhe uma porta local livre, inicia o WayVNC e cria o túnel USB. Use a **porta mostrada na interface**; ela pode ser diferente de 5900.
-5. A opção **Abrir e fechar AVNC automaticamente** vem ativada. Se o AVNC não abrir, abra-o manualmente e crie uma conexão com host `127.0.0.1` e a porta exibida. A abertura automática ainda não foi confirmada em todos os aparelhos.
-6. Para terminar, clique em **Encerrar sessão** no cabeçalho ou **Desconectar tablet** no Dashboard/Display. O aplicativo encerra apenas a instância WayVNC, o túnel ADB e a saída virtual pertencentes à sessão. Se ele abriu o AVNC, tenta fechá-lo antes de remover o túnel. Essa ação força a parada de todo o pacote AVNC no tablet.
+1. Connect the tablet by USB, enable USB debugging, and authorize the computer on Android.
+2. On **Devices**, confirm that the tablet is authorized. Select it explicitly if multiple devices are connected.
+3. On **Display**, choose **Extend** or **Mirror**, a source monitor, resolution, scale, refresh rate, and position. The initial recommendation is 1920 × 1200, 125%, 60 Hz, to the right.
+4. Click **Connect tablet** on Dashboard or Display. TabletDisplay selects a free local port, starts WayVNC, and creates the USB tunnel. Use the **port shown in the GUI**; it may differ from 5900.
+5. **Open and close AVNC automatically** is enabled by default. If AVNC does not open, launch it manually and create a VNC connection to host `127.0.0.1` and the port shown in the GUI. Automatic launch has not been confirmed on every device.
+6. To finish, click **End session** in the header or **Disconnect tablet** on Dashboard/Display. TabletDisplay stops only the WayVNC process, ADB tunnel, and virtual output owned by that session. If it opened AVNC, it attempts to close AVNC before removing the tunnel. This force-stops the entire AVNC package on the tablet.
 
-O estado **Conectado** significa que servidor e túnel estão prontos; não comprova que o AVNC já exibiu imagem. O toque do AVNC atua como ponteiro VNC quando suportado. Multitouch real, pressão de caneta, áudio e métricas de FPS/latência não estão implementados.
+**Connected** means that the server and tunnel are ready; it does not prove that AVNC has displayed an image. AVNC touch acts as a VNC pointer where supported. True multitouch, pen pressure, audio, and FPS/latency metrics are not implemented.
 
-## Solução de problemas
+## Troubleshooting
 
-| Sintoma | O que verificar |
+| Symptom | What to check |
 | --- | --- |
-| Tablet ausente ou `unauthorized` | `adb devices -l`, cabo de dados, tela desbloqueada e autorização USB. |
-| `no permissions` | Regras USB da distribuição e permissões do usuário; reconecte o aparelho. |
-| Dependência indisponível | Página **Dependências**; no Arch, instale `wayvnc android-tools android-udev` e entre na sessão Hyprland. |
-| AVNC não mostra imagem | Host `127.0.0.1`, porta **atual** na GUI, sessão ativa e página **Logs**. |
-| AVNC não abre automaticamente | Abra-o manualmente e conecte ao host/porta da GUI; consulte **Logs**. |
-| Aviso de monitores sobrepostos | Encerre a sessão pela GUI, atualize monitores e escolha outra posição. |
-| AppImage não inicia | Permissão de execução, arquitetura x86_64 e bibliotecas Wayland; execute pelo terminal para ver o erro. |
-| App fechou, saída ficou ativa | Reinicie o TabletDisplay para tentar recuperação. A GUI também oferece **Encerrar sessão** para uma sessão antiga recuperável. |
+| Tablet missing or `unauthorized` | Run `adb devices -l`; check the data cable, unlocked screen, and USB authorization. |
+| `no permissions` | Check the distribution's USB rules and user permissions, then reconnect the device. |
+| Missing dependency | Check **Dependencies**; on Arch, install `wayvnc android-tools android-udev` and log into Hyprland. |
+| No image in AVNC | Check host `127.0.0.1`, the **current** port in the GUI, the active session, and **Logs**. |
+| AVNC does not open automatically | Open it manually and connect to the host and port in the GUI; check **Logs**. |
+| Overlapping monitor warning | End the session in the GUI, refresh the monitor list, and choose another position. |
+| AppImage does not start | Check execute permission, x86_64 architecture, and Wayland libraries; run it in a terminal to see the error. |
+| App closed but output remains | Restart TabletDisplay to attempt recovery. The GUI can also offer **End session** for a recoverable old session. |
 
-O TabletDisplay não executa `adb kill-server`, não faz `pkill` global e não expõe o WayVNC em `0.0.0.0`. Se o cabo for removido antes da desconexão, o comando de fechar AVNC não consegue chegar ao Android naquele instante.
+TabletDisplay does not run `adb kill-server`, use global `pkill`, or bind WayVNC to `0.0.0.0`. If the cable is unplugged before disconnection, the AVNC close command cannot reach Android at that time.
 
-## Compilar a partir do código
+## Build from source
 
-Instale Node.js 20+, pnpm 10+, Rust e os [pré-requisitos oficiais do Tauri 2 para Linux](https://v2.tauri.app/start/prerequisites/), além das dependências de execução. Na raiz do projeto:
+Install Node.js 20+, pnpm 10+, Rust, and the [official Tauri 2 Linux prerequisites](https://v2.tauri.app/start/prerequisites/), as well as the runtime dependencies. From the project root:
 
 ```bash
 pnpm install --frozen-lockfile
 pnpm tauri dev
 ```
 
-Para compilar executável e pacotes:
+Build the executable and all three Linux packages:
 
 ```bash
 pnpm tauri build --bundles appimage,deb,rpm
 ```
 
-Os resultados ficam em `src-tauri/target/release/` e `src-tauri/target/release/bundle/`. Verificações:
+Outputs appear under `src-tauri/target/release/` and `src-tauri/target/release/bundle/`. Run checks with:
 
 ```bash
 pnpm build
@@ -110,8 +110,8 @@ cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings
 cargo test --manifest-path src-tauri/Cargo.toml
 ```
 
-Os testes de rotina não criam monitores reais. Os testes Rust de hardware são ignorados por padrão e devem ser executados somente em uma sessão de desenvolvimento controlada. Veja [o registro de validação](docs/VALIDATION.md), [a arquitetura](ARCHITECTURE.md), [o roadmap](ROADMAP.md) e [as notas da versão](releases/v0.1.0/README.md).
+Routine tests do not create real monitors. Rust hardware tests are ignored by default and should run only in a controlled development session. See the [validation record](docs/VALIDATION.md), [architecture](ARCHITECTURE.md), [roadmap](ROADMAP.md), and [release notes](releases/v0.1.0/README.md).
 
-## Referência
+## Reference
 
-A experiência visual foi inspirada no [scrcpy-gui](https://github.com/kil0bit-kb/scrcpy-gui), licenciado sob MIT. Nenhum código nem asset desse projeto foi copiado. O scrcpy não é usado para transmitir o desktop ao Android.
+The visual experience was inspired by [scrcpy-gui](https://github.com/kil0bit-kb/scrcpy-gui), which is MIT licensed. No code or assets were copied from that project. scrcpy is not used to stream the desktop to Android.

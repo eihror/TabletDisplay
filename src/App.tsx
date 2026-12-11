@@ -155,11 +155,11 @@ export const useApp = create<Store>((set) => ({
 
 const labels = {
   dashboard: 'Dashboard',
-  devices: 'Dispositivos',
+  devices: 'Devices',
   display: 'Display',
-  dependencies: 'Dependências',
+  dependencies: 'Dependencies',
   logs: 'Logs',
-  settings: 'Configurações',
+  settings: 'Settings',
 }
 const icons = {
   dashboard: LayoutDashboard,
@@ -214,7 +214,7 @@ function LayoutPreview({
       height: Math.ceil((rotated ? monitor.width : monitor.height) / monitor.scale),
     }
   }
-  if (!source) return <div className="monitor-preview">Nenhum monitor detectado</div>
+  if (!source) return <div className="monitor-preview">No monitors detected</div>
   const sourceSize = logical(source)
   const tabletWidth = currentOutput ? logical(currentOutput).width : Math.ceil(prefs.width / prefs.scale)
   const tabletHeight = currentOutput ? logical(currentOutput).height : Math.ceil(prefs.height / prefs.scale)
@@ -278,7 +278,7 @@ function LayoutPreview({
         <button
           className="layout-monitor tablet-target"
           style={rect(proposed.x, proposed.y, tabletWidth, tabletHeight)}
-          aria-label="Arrastar posição do tablet"
+          aria-label="Drag tablet position"
           disabled={!!currentOutput}
           onPointerDown={(event) => {
             if (currentOutput) return
@@ -349,9 +349,9 @@ export default function App() {
         try {
           const request = requestSchema.parse(current)
           setSnapshot(await invoke<Snapshot>('connect', { request }))
-          log('INFO Sessão USB restabelecida')
+          log('INFO USB session restored')
         } catch (e) {
-          log(`WARN Reconexão: ${e}`)
+          log(`WARN Reconnection: ${e}`)
         } finally {
           setBusy(false)
         }
@@ -376,7 +376,7 @@ export default function App() {
         if (active) unlisten = stop
         else stop()
       })
-      .catch((cause) => log(`WARN Monitor ADB: ${cause}`))
+      .catch((cause) => log(`WARN ADB monitor: ${cause}`))
     return () => {
       active = false
       unlisten?.()
@@ -385,7 +385,7 @@ export default function App() {
   useEffect(() => {
     void invoke<Record<string, string>>('get_binary_paths')
       .then(setBinaryDrafts)
-      .catch((cause) => log(`WARN Caminhos de binários: ${cause}`))
+      .catch((cause) => log(`WARN Binary paths: ${cause}`))
   }, [])
   useEffect(() => {
     document.documentElement.dataset.theme = theme
@@ -399,14 +399,14 @@ export default function App() {
     setError('')
     const parsed = requestSchema.safeParse(prefs)
     if (!parsed.success) {
-      setError('Selecione um dispositivo autorizado e um monitor de origem.')
+      setError('Select an authorized device and a source monitor.')
       return
     }
     setBusy(true)
-    log(`INFO Conectando ${prefs.serial} em modo ${prefs.mode}`)
+    log(`INFO Connecting ${prefs.serial} in ${prefs.mode}`)
     try {
       setSnapshot(await invoke<Snapshot>('connect', { request: parsed.data }))
-      log('INFO WayVNC iniciado e túnel USB criado')
+      log('INFO WayVNC started and USB tunnel created')
     } catch (e) {
       setError(String(e))
       log(`ERROR ${e}`)
@@ -419,7 +419,7 @@ export default function App() {
     setBusy(true)
     try {
       setSnapshot(await invoke<Snapshot>('disconnect'))
-      log('INFO Sessão encerrada')
+      log('INFO Session ended')
     } catch (e) {
       setError(String(e))
       log(`ERROR ${e}`)
@@ -431,7 +431,7 @@ export default function App() {
     if (!snapshot?.port || !prefs.serial) return
     try {
       await invoke('open_avnc', { serial: prefs.serial, port: snapshot.port })
-      log('INFO AVNC aberto no tablet')
+      log('INFO AVNC opened on the tablet')
     } catch (cause) {
       setError(String(cause))
       log(`ERROR AVNC: ${cause}`)
@@ -447,7 +447,7 @@ export default function App() {
       .then((result) => {
         if (!cancelled) setDetails((current) => ({ ...current, [result.serial]: result }))
       })
-      .catch((cause) => log(`WARN Detalhes do dispositivo: ${cause}`))
+      .catch((cause) => log(`WARN Device details: ${cause}`))
     return () => {
       cancelled = true
     }
@@ -486,7 +486,7 @@ export default function App() {
   const saveBinaryPath = async (name: string) => {
     try {
       setBinaryDrafts(await invoke<Record<string, string>>('set_binary_path', { name, path: binaryDrafts[name] ?? '' }))
-      log(`INFO Caminho de ${name} atualizado`)
+      log(`INFO Path for ${name} updated`)
       await refresh()
     } catch (cause) {
       setError(String(cause))
@@ -517,8 +517,8 @@ export default function App() {
           })}
         </nav>
         <div className="sidebar-footer">
-          <Status good={!!active} text={active ? 'Sessão ativa' : 'Sem conexão'} />
-          <small>Linux MVP · Windows planejado</small>
+          <Status good={!!active} text={active ? 'Active session' : 'Not connected'} />
+          <small>Linux MVP · Windows planned</small>
         </div>
       </aside>
       <main>
@@ -533,19 +533,19 @@ export default function App() {
                 className="secondary session-stop"
                 disabled={busy}
                 onClick={() => void disconnect()}
-                aria-label="Encerrar sessão"
+                aria-label="End session"
               >
                 <Unplug size={16} />
-                {busy ? 'Encerrando...' : 'Encerrar sessão'}
+                {busy ? 'Ending...' : 'End session'}
               </button>
             )}
-            <button className="icon-button" aria-label="Atualizar" title="Atualizar" onClick={() => void refresh()}>
+            <button className="icon-button" aria-label="Refresh" title="Refresh" onClick={() => void refresh()}>
               <RefreshCw size={18} />
             </button>
             <button
               className="icon-button"
-              aria-label="Alternar tema"
-              title="Alternar tema"
+              aria-label="Toggle theme"
+              title="Toggle theme"
               onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
             >
               {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
@@ -569,18 +569,18 @@ export default function App() {
                     <span className="pulse" /> USB DISPLAY WORKSPACE
                   </div>
                   <h2>
-                    Seu tablet, mais espaço
+                    Your tablet, more space
                     <br />
-                    <em>para criar.</em>
+                    <em>to create.</em>
                   </h2>
-                  <p>Estenda ou espelhe sua área de trabalho usando um cabo USB e o AVNC no Android.</p>
+                  <p>Extend or mirror your desktop over USB with AVNC on Android.</p>
                   <button
                     className="primary"
                     disabled={busy || (!active && !canConnect)}
                     onClick={() => void (active ? disconnect() : connect())}
                   >
                     {active ? <Unplug size={18} /> : <PlugZap size={18} />}{' '}
-                    {busy ? 'Aguarde...' : active ? 'Desconectar' : 'Conectar tablet'}
+                    {busy ? 'Please wait...' : active ? 'Disconnect' : 'Connect tablet'}
                   </button>
                 </div>
                 <div className="hero-visual">
@@ -606,56 +606,58 @@ export default function App() {
                 </div>
               </div>
               <div className="grid three">
-                <Card title="Dispositivo">
+                <Card title="Device">
                   <div className="card-icon">
                     <Tablet size={22} />
                   </div>
-                  <strong>{selectedDevice?.model?.replaceAll('_', ' ') ?? 'Nenhum dispositivo'}</strong>
-                  <p>{selectedDevice?.serial ?? 'Conecte um Android por USB'}</p>
-                  <Status good={selectedDevice?.state === 'device'} text={selectedDevice?.state ?? 'Desconectado'} />
+                  <strong>{selectedDevice?.model?.replaceAll('_', ' ') ?? 'No device'}</strong>
+                  <p>{selectedDevice?.serial ?? 'Connect an Android device by USB'}</p>
+                  <Status good={selectedDevice?.state === 'device'} text={selectedDevice?.state ?? 'Disconnected'} />
                 </Card>
-                <Card title="Sessão">
+                <Card title="Session">
                   <div className="card-icon">
                     <Activity size={22} />
                   </div>
                   <strong>
                     {snapshot?.phase === 'RecoverableSession'
-                      ? 'Sessão antiga recuperável'
-                      : (snapshot?.phase ?? 'Verificando')}
+                      ? 'Recoverable old session'
+                      : (snapshot?.phase ?? 'Checking')}
                   </strong>
-                  <p>{active ? `AVNC → 127.0.0.1:${snapshot?.port}` : 'Aguardando conexão'}</p>
-                  <Status good={!!active} text={active ? 'Servidor ativo' : 'Inativa'} />
+                  <p>{active ? `AVNC → 127.0.0.1:${snapshot?.port}` : 'Waiting for connection'}</p>
+                  <Status good={!!active} text={active ? 'Server active' : 'Inactive'} />
                 </Card>
-                <Card title="Ambiente">
+                <Card title="Environment">
                   <div className="card-icon">
                     <Cpu size={22} />
                   </div>
                   <strong>
-                    {snapshot?.platform === 'linux' ? 'Linux · Hyprland' : (snapshot?.platform ?? 'Verificando')}
+                    {snapshot?.platform === 'linux' ? 'Linux · Hyprland' : (snapshot?.platform ?? 'Checking')}
                   </strong>
                   <p>
                     {snapshot?.dependencies.filter((d) => d.available).length ?? 0}/{snapshot?.dependencies.length ?? 0}{' '}
-                    dependências disponíveis
+                    dependencies available
                   </p>
                   <Status
                     good={!!snapshot?.dependencies.every((d) => d.available)}
-                    text={snapshot?.dependencies.every((d) => d.available) ? 'Pronto' : 'Requer atenção'}
+                    text={snapshot?.dependencies.every((d) => d.available) ? 'Ready' : 'Needs attention'}
                   />
                 </Card>
               </div>
-              <Card title="Início rápido">
+              <Card title="Quick start">
                 <div className="steps">
                   <span>
-                    01 <b>Conecte o tablet e autorize a depuração USB</b>
+                    01 <b>Connect the tablet and authorize USB debugging</b>
                   </span>
                   <span>
-                    02 <b>Escolha o modo e a tela de origem em Display</b>
+                    02 <b>Choose the mode and source display on Display</b>
                   </span>
                   <span>
                     03{' '}
                     <b>
-                      Toque em Conectar e{' '}
-                      {prefs.autoManageAvnc ? 'aguarde o AVNC abrir no tablet' : `abra o AVNC em 127.0.0.1:${vncPort}`}
+                      Click Connect and{' '}
+                      {prefs.autoManageAvnc
+                        ? 'wait for AVNC to open on the tablet'
+                        : `open AVNC at 127.0.0.1:${vncPort}`}
                     </b>
                   </span>
                 </div>
@@ -665,9 +667,9 @@ export default function App() {
           {page === 'devices' && (
             <>
               <div className="section-heading">
-                <p>Dispositivos encontrados pelo ADB</p>
+                <p>Devices found by ADB</p>
                 <button className="secondary" onClick={() => void refresh()}>
-                  <RefreshCw size={16} /> Atualizar
+                  <RefreshCw size={16} /> Refresh
                 </button>
               </div>
               <div className="grid two">
@@ -680,38 +682,38 @@ export default function App() {
                       <div>
                         <Status good={d.state === 'device'} text={d.state} />
                         <p>Serial: {d.serial}</p>
-                        <p>Produto: {d.product ?? 'Não informado'}</p>
-                        <p>Transporte: {d.transport.toUpperCase()}</p>
+                        <p>Product: {d.product ?? 'Not provided'}</p>
+                        <p>Transport: {d.transport.toUpperCase()}</p>
                         {details[d.serial] && (
                           <>
-                            <p>Fabricante: {details[d.serial].manufacturer}</p>
+                            <p>Manufacturer: {details[d.serial].manufacturer}</p>
                             <p>Android: {details[d.serial].androidVersion}</p>
                             <p>
-                              Resolução: {details[d.serial].physicalWidth ?? '?'} ×{' '}
+                              Resolution: {details[d.serial].physicalWidth ?? '?'} ×{' '}
                               {details[d.serial].physicalHeight ?? '?'}
                             </p>
-                            <p>Densidade: {details[d.serial].densityDpi ?? '?'} dpi</p>
-                            <p>AVNC: {details[d.serial].avncInstalled ? 'Instalado' : 'Não encontrado'}</p>
+                            <p>Density: {details[d.serial].densityDpi ?? '?'} dpi</p>
+                            <p>AVNC: {details[d.serial].avncInstalled ? 'Installed' : 'Not found'}</p>
                           </>
                         )}
                       </div>
                     </div>
                     <button className="secondary" onClick={() => setPrefs({ serial: d.serial })}>
-                      {prefs.serial === d.serial ? 'Selecionado' : 'Selecionar'}
+                      {prefs.serial === d.serial ? 'Selected' : 'Select'}
                     </button>
                     {active &&
                       snapshot?.phase !== 'RecoverableSession' &&
                       prefs.serial === d.serial &&
                       details[d.serial]?.avncInstalled && (
                         <button className="secondary" onClick={() => void launchAvnc()}>
-                          Abrir AVNC
+                          Open AVNC
                         </button>
                       )}
                   </Card>
                 ))}
                 {!snapshot?.devices.length && (
-                  <Card title="Nenhum dispositivo">
-                    <p>Conecte o tablet por USB, habilite a depuração e confirme a autorização no Android.</p>
+                  <Card title="No device">
+                    <p>Connect the tablet by USB, enable debugging, and confirm authorization on Android.</p>
                   </Card>
                 )}
               </div>
@@ -719,8 +721,8 @@ export default function App() {
           )}
           {page === 'display' && (
             <div className="grid display-grid">
-              <Card title="Configuração da sessão">
-                <label>Perfil</label>
+              <Card title="Session configuration">
+                <label>Profile</label>
                 <select
                   value=""
                   onChange={(e) => {
@@ -739,7 +741,7 @@ export default function App() {
                     }
                   }}
                 >
-                  <option value="">Escolher perfil</option>
+                  <option value="">Choose profile</option>
                   {presets.map((preset) => (
                     <option key={preset.name} value={preset.name}>
                       {preset.name}
@@ -749,35 +751,35 @@ export default function App() {
                     Native Resolution
                   </option>
                 </select>
-                <label>Modo</label>
+                <label>Mode</label>
                 <div className="segmented">
                   <button
                     className={prefs.mode === 'extend' ? 'on' : ''}
                     disabled={!snapshot?.capabilities.supportsExtendedDisplay}
                     onClick={() => mode('extend')}
                   >
-                    Estender
+                    Extend
                   </button>
                   <button
                     className={prefs.mode === 'mirror' ? 'on' : ''}
                     disabled={!snapshot?.capabilities.supportsMirroring}
                     onClick={() => mode('mirror')}
                   >
-                    Espelhar
+                    Mirror
                   </button>
                 </div>
-                <label>Dispositivo USB</label>
+                <label>USB device</label>
                 <select value={prefs.serial} onChange={(e) => setPrefs({ serial: e.target.value })}>
-                  <option value="">Selecione</option>
+                  <option value="">Select</option>
                   {snapshot?.devices.map((d) => (
                     <option key={d.serial} value={d.serial}>
                       {d.model ?? d.serial} · {d.serial}
                     </option>
                   ))}
                 </select>
-                <label>Monitor de origem</label>
+                <label>Source monitor</label>
                 <select value={prefs.sourceOutput} onChange={(e) => setPrefs({ sourceOutput: e.target.value })}>
-                  <option value="">Selecione</option>
+                  <option value="">Select</option>
                   {snapshot?.monitors
                     .filter((m) => !m.virtualOutput)
                     .map((m) => (
@@ -788,7 +790,7 @@ export default function App() {
                 </select>
                 <div className="field-grid">
                   <div>
-                    <label>Largura</label>
+                    <label>Width</label>
                     <input
                       type="number"
                       min="320"
@@ -798,7 +800,7 @@ export default function App() {
                     />
                   </div>
                   <div>
-                    <label>Altura</label>
+                    <label>Height</label>
                     <input
                       type="number"
                       min="240"
@@ -810,7 +812,7 @@ export default function App() {
                 </div>
                 <div className="field-grid">
                   <div>
-                    <label>Escala</label>
+                    <label>Scale</label>
                     <select value={prefs.scale} onChange={(e) => setPrefs({ scale: Number(e.target.value) })}>
                       {[1, 1.25, 1.5, 1.75, 2].map((v) => (
                         <option key={v} value={v}>
@@ -820,7 +822,7 @@ export default function App() {
                     </select>
                   </div>
                   <div>
-                    <label>Refresh do monitor</label>
+                    <label>Monitor refresh rate</label>
                     <select
                       value={prefs.refreshRate}
                       onChange={(e) => setPrefs({ refreshRate: Number(e.target.value) })}
@@ -833,14 +835,14 @@ export default function App() {
                     </select>
                   </div>
                 </div>
-                <label>Posição relativa</label>
+                <label>Relative position</label>
                 <select value={prefs.placement} onChange={(e) => setPrefs({ placement: e.target.value })}>
                   {[
-                    ['right', 'Direita'],
-                    ['left', 'Esquerda'],
-                    ['above', 'Acima'],
-                    ['below', 'Abaixo'],
-                    ['custom', 'Personalizada'],
+                    ['right', 'Right'],
+                    ['left', 'Left'],
+                    ['above', 'Above'],
+                    ['below', 'Below'],
+                    ['custom', 'Custom'],
                   ].map(([v, t]) => (
                     <option key={v} value={v}>
                       {t}
@@ -850,7 +852,7 @@ export default function App() {
                 {prefs.placement === 'custom' && (
                   <div className="field-grid">
                     <div>
-                      <label>X lógico</label>
+                      <label>Logical X</label>
                       <input
                         type="number"
                         value={prefs.customX}
@@ -858,7 +860,7 @@ export default function App() {
                       />
                     </div>
                     <div>
-                      <label>Y lógico</label>
+                      <label>Logical Y</label>
                       <input
                         type="number"
                         value={prefs.customY}
@@ -868,7 +870,7 @@ export default function App() {
                   </div>
                 )}
                 <p className="muted">
-                  A taxa configurada do monitor pode ser diferente do FPS transmitido pelo WayVNC.
+                  The configured monitor refresh rate may differ from the FPS transmitted by WayVNC.
                 </p>
                 <div className="session-controls">
                   <button
@@ -877,13 +879,13 @@ export default function App() {
                     onClick={() => void (active ? disconnect() : connect())}
                   >
                     {active ? <Unplug size={17} /> : <PlugZap size={17} />}
-                    {busy ? 'Aguarde...' : active ? 'Desconectar tablet' : 'Conectar tablet'}
+                    {busy ? 'Please wait...' : active ? 'Disconnect tablet' : 'Connect tablet'}
                   </button>
-                  {active && <span className="muted">Sessão ativa em 127.0.0.1:{snapshot?.port}</span>}
+                  {active && <span className="muted">Active session at 127.0.0.1:{snapshot?.port}</span>}
                 </div>
               </Card>
               <div>
-                <Card title="Layout detectado">
+                <Card title="Detected layout">
                   <LayoutPreview
                     monitors={snapshot?.monitors ?? []}
                     prefs={prefs}
@@ -892,24 +894,24 @@ export default function App() {
                   />
                   <p className="muted">
                     {active && snapshot?.activeOutput
-                      ? 'Layout em uso. Desconecte para alterar a posição do tablet.'
-                      : 'Arraste o tablet ou use as setas do teclado. As posições usam coordenadas lógicas.'}
+                      ? 'Layout in use. Disconnect to change the tablet position.'
+                      : 'Drag the tablet or use the arrow keys. Positions use logical coordinates.'}
                   </p>
                 </Card>
-                <Card title="Cliente Android">
+                <Card title="Android client">
                   <div className="instruction">
                     <Cable size={22} />
                     <div>
                       <strong>AVNC via USB</strong>
                       <p>
                         {prefs.autoManageAvnc
-                          ? 'Ao conectar, o TabletDisplay abre o AVNC automaticamente pelo USB. Ao desconectar pela GUI, fecha o AVNC que abriu.'
-                          : 'Após conectar, crie uma conexão no AVNC manualmente.'}{' '}
-                        Host <code>127.0.0.1</code>, porta <code>{vncPort}</code>. Não é necessário Wi-Fi.
+                          ? 'TabletDisplay opens AVNC over USB when you connect and closes it when you disconnect in the GUI.'
+                          : 'After connecting, create an AVNC connection manually.'}{' '}
+                        Host <code>127.0.0.1</code>, port <code>{vncPort}</code>. Wi-Fi is not required.
                       </p>
                       {active && snapshot?.phase !== 'RecoverableSession' && details[prefs.serial]?.avncInstalled && (
                         <button className="secondary" onClick={() => void launchAvnc()}>
-                          Abrir sessão no AVNC
+                          Open session in AVNC
                         </button>
                       )}
                     </div>
@@ -919,28 +921,28 @@ export default function App() {
             </div>
           )}
           {page === 'dependencies' && (
-            <Card title="Ferramentas do sistema">
-              <p>Instale as dependências do seu sistema antes de iniciar uma sessão.</p>
+            <Card title="System tools">
+              <p>Install your system dependencies before starting a session.</p>
               {snapshot?.dependencies.map((d) => (
                 <div className="dep-row" key={d.name}>
                   <div>
                     <strong>{d.name}</strong>
-                    <small>{d.path ?? 'Não encontrado no PATH'}</small>
+                    <small>{d.path ?? 'Not found in PATH'}</small>
                     <div className="binary-field">
                       <input
-                        aria-label={`Caminho personalizado de ${d.name}`}
-                        placeholder="Caminho personalizado (opcional)"
+                        aria-label={`Custom path for ${d.name}`}
+                        placeholder="Custom path (optional)"
                         value={binaryDrafts[d.name] ?? ''}
                         onChange={(event) =>
                           setBinaryDrafts((current) => ({ ...current, [d.name]: event.target.value }))
                         }
                       />
                       <button className="secondary" onClick={() => void saveBinaryPath(d.name)}>
-                        Salvar
+                        Save
                       </button>
                     </div>
                   </div>
-                  <Status good={d.available} text={d.available ? 'Disponível' : 'Ausente'} />
+                  <Status good={d.available} text={d.available ? 'Available' : 'Missing'} />
                 </div>
               ))}
               <div className="hint">
@@ -949,11 +951,11 @@ export default function App() {
             </Card>
           )}
           {page === 'logs' && (
-            <Card title="Atividade da interface">
+            <Card title="Interface activity">
               <div className="section-heading">
-                <input placeholder="Pesquisar logs" value={query} onChange={(e) => setQuery(e.target.value)} />
-                <select aria-label="Nível" value={logLevel} onChange={(e) => setLogLevel(e.target.value)}>
-                  <option value="ALL">Todos</option>
+                <input placeholder="Search logs" value={query} onChange={(e) => setQuery(e.target.value)} />
+                <select aria-label="Level" value={logLevel} onChange={(e) => setLogLevel(e.target.value)}>
+                  <option value="ALL">All</option>
                   <option value="DEBUG">DEBUG</option>
                   <option value="INFO">INFO</option>
                   <option value="WARN">WARN</option>
@@ -963,32 +965,32 @@ export default function App() {
                   className="secondary"
                   onClick={() => void navigator.clipboard.writeText(visibleLines.join('\n'))}
                 >
-                  Copiar
+                  Copy
                 </button>
                 <button className="secondary" onClick={exportLogs}>
-                  Exportar
+                  Export
                 </button>
                 <button className="secondary" onClick={() => void clearAllLogs()}>
-                  Limpar
+                  Clear
                 </button>
               </div>
               <div className="log-list">
                 {visibleLines.map((line, index) => (
                   <div key={index}>{line}</div>
                 ))}
-                {!lines.length && <p>As operações de sessão e mensagens do WayVNC aparecerão aqui.</p>}
+                {!lines.length && <p>Session operations and WayVNC messages will appear here.</p>}
               </div>
             </Card>
           )}
           {page === 'settings' && (
             <div className="grid two">
-              <Card title="Preferências">
-                <label>Tema</label>
+              <Card title="Preferences">
+                <label>Theme</label>
                 <select value={theme} onChange={(e) => setTheme(e.target.value)}>
-                  <option value="dark">Escuro</option>
-                  <option value="light">Claro</option>
+                  <option value="dark">Dark</option>
+                  <option value="light">Light</option>
                 </select>
-                <label>Porta VNC</label>
+                <label>VNC port</label>
                 <input
                   type="number"
                   min="1024"
@@ -996,49 +998,49 @@ export default function App() {
                   value={prefs.port}
                   onChange={(e) => setPrefs({ port: Number(e.target.value) })}
                 />
-                <label>Configuração TLS do WayVNC (opcional)</label>
+                <label>WayVNC TLS configuration (optional)</label>
                 <input
                   value={prefs.authConfigPath}
-                  placeholder="Caminho absoluto do arquivo de configuração"
+                  placeholder="Absolute path to the configuration file"
                   onChange={(e) => setPrefs({ authConfigPath: e.target.value })}
                 />
                 <p className="muted">
-                  O arquivo deve ativar autenticação e configurar certificado TLS. A senha fica no arquivo escolhido por
-                  você e não é copiada para o TabletDisplay.
+                  The file must enable authentication and configure a TLS certificate. The password stays in the file
+                  you choose and is not copied into TabletDisplay.
                 </p>
-                <p className="muted">As preferências são salvas neste computador.</p>
+                <p className="muted">Preferences are saved on this computer.</p>
                 <label className="check-row">
                   <input
                     type="checkbox"
                     checked={prefs.autoManageAvnc}
                     onChange={(e) => setPrefs({ autoManageAvnc: e.target.checked })}
                   />{' '}
-                  Abrir e fechar AVNC automaticamente
+                  Open and close AVNC automatically
                 </label>
                 <p className="muted">
-                  Ao desconectar, o Android encerra todo o AVNC. Se o cabo for retirado antes, não é possível enviar o
-                  comando de fechamento naquele momento. Alterações nesta opção valem para a próxima conexão.
+                  Disconnecting force-stops all of AVNC on Android. If the cable is unplugged first, the close command
+                  cannot be sent at that time. Changes to this option apply to the next connection.
                 </p>
                 <label className="check-row">
                   <input type="checkbox" checked={autoReconnect} onChange={(e) => setAutoReconnect(e.target.checked)} />{' '}
-                  Reconectar automaticamente após retorno do USB
+                  Reconnect automatically when USB returns
                 </label>
               </Card>
-              <Card title="Estado dos backends">
+              <Card title="Backend status">
                 <div className="dep-row">
                   <strong>Linux · Hyprland / WayVNC</strong>
                   <Status
                     good={snapshot?.platform === 'linux'}
-                    text={snapshot?.platform === 'linux' ? 'Disponível' : 'Indisponível'}
+                    text={snapshot?.platform === 'linux' ? 'Available' : 'Unavailable'}
                   />
                 </div>
                 <div className="dep-row">
                   <strong>Windows</strong>
-                  <Status good={false} text="Não implementado" />
+                  <Status good={false} text="Not implemented" />
                 </div>
                 <div className="dep-row">
-                  <strong>Touch real e áudio</strong>
-                  <Status good={false} text="Não disponível" />
+                  <strong>True touch and audio</strong>
+                  <Status good={false} text="Not available" />
                 </div>
               </Card>
             </div>

@@ -37,9 +37,9 @@ afterEach(cleanup)
 
 test('requires an authorized USB device before connecting', async () => {
   render(<App />)
-  await waitFor(() => expect(screen.getByText('3/3 dependências disponíveis')).toBeTruthy())
-  expect((screen.getByRole('button', { name: 'Conectar tablet' }) as HTMLButtonElement).disabled).toBe(true)
-  expect(screen.getByText('Conecte o tablet e autorize a depuração USB')).toBeTruthy()
+  await waitFor(() => expect(screen.getByText('3/3 dependencies available')).toBeTruthy())
+  expect((screen.getByRole('button', { name: 'Connect tablet' }) as HTMLButtonElement).disabled).toBe(true)
+  expect(screen.getByText('Connect the tablet and authorize USB debugging')).toBeTruthy()
 })
 
 test('allows disconnecting an active session from Display', async () => {
@@ -103,15 +103,15 @@ test('allows disconnecting an active session from Display', async () => {
   })
 
   render(<App />)
-  await waitFor(() => expect(screen.getByRole('button', { name: 'Encerrar sessão' })).toBeTruthy())
+  await waitFor(() => expect(screen.getByRole('button', { name: 'End session' })).toBeTruthy())
   fireEvent.click(screen.getByRole('button', { name: 'Display' }))
-  expect(screen.getByRole('button', { name: 'Encerrar sessão' })).toBeTruthy()
+  expect(screen.getByRole('button', { name: 'End session' })).toBeTruthy()
   expect(screen.getByText('TD-old')).toBeTruthy()
-  expect((screen.getByRole('button', { name: 'Arrastar posição do tablet' }) as HTMLButtonElement).disabled).toBe(true)
-  fireEvent.click(screen.getByRole('button', { name: 'Desconectar tablet' }))
+  expect((screen.getByRole('button', { name: 'Drag tablet position' }) as HTMLButtonElement).disabled).toBe(true)
+  fireEvent.click(screen.getByRole('button', { name: 'Disconnect tablet' }))
   await waitFor(() => expect(invoke).toHaveBeenCalledWith('disconnect'))
-  await waitFor(() => expect(screen.queryByRole('button', { name: 'Desconectar tablet' })).toBeNull())
-  expect(screen.queryByRole('button', { name: 'Encerrar sessão' })).toBeNull()
+  await waitFor(() => expect(screen.queryByRole('button', { name: 'Disconnect tablet' })).toBeNull())
+  expect(screen.queryByRole('button', { name: 'End session' })).toBeNull()
 })
 
 test('keeps emergency session control available while status is loading', async () => {
@@ -132,9 +132,9 @@ test('keeps emergency session control available while status is loading', async 
   })
 
   render(<App />)
-  fireEvent.click(screen.getByRole('button', { name: 'Encerrar sessão' }))
+  fireEvent.click(screen.getByRole('button', { name: 'End session' }))
   await waitFor(() => expect(invoke).toHaveBeenCalledWith('disconnect'))
-  await waitFor(() => expect(screen.queryByRole('button', { name: 'Encerrar sessão' })).toBeNull())
+  await waitFor(() => expect(screen.queryByRole('button', { name: 'End session' })).toBeNull())
 })
 
 test('offers disconnect for a recoverable legacy session', async () => {
@@ -158,8 +158,8 @@ test('offers disconnect for a recoverable legacy session', async () => {
   })
 
   render(<App />)
-  await waitFor(() => expect(screen.getByText('Sessão antiga recuperável')).toBeTruthy())
-  fireEvent.click(screen.getByRole('button', { name: 'Encerrar sessão' }))
+  await waitFor(() => expect(screen.getByText('Recoverable old session')).toBeTruthy())
+  fireEvent.click(screen.getByRole('button', { name: 'End session' }))
   await waitFor(() => expect(invoke).toHaveBeenCalledWith('disconnect'))
 })
 
@@ -179,8 +179,8 @@ test('persists the AVNC automation setting', async () => {
   useApp.setState({ prefs: { ...useApp.getState().prefs, autoManageAvnc: true } })
 
   render(<App />)
-  fireEvent.click(screen.getByRole('button', { name: 'Configurações' }))
-  const setting = screen.getByRole('checkbox', { name: 'Abrir e fechar AVNC automaticamente' }) as HTMLInputElement
+  fireEvent.click(screen.getByRole('button', { name: 'Settings' }))
+  const setting = screen.getByRole('checkbox', { name: 'Open and close AVNC automatically' }) as HTMLInputElement
   expect(setting.checked).toBe(true)
   fireEvent.click(setting)
   expect(setting.checked).toBe(false)

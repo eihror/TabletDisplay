@@ -42,7 +42,7 @@ The Display page now offers connect/disconnect controls and an active-session po
 
 ## Session state recovery — 2026-12-11
 
-During a live GUI reload, the Dashboard temporarily displayed no device or session while the existing desktop process still owned a WayVNC child, an ADB reverse tunnel and a `TD-` headless output. The exact owned session was identified by the WayVNC child command line, local port and monitor name. Its ADB reverse mapping was removed, its WayVNC child was stopped, and the backend removed the virtual output after detecting the child exit. Verification showed only the physical `eDP-1` output and no ADB reverse mapping remained. The GUI now exposes **Encerrar sessão** while its snapshot is loading, so the backend cleanup command remains reachable if this state recurs. Three frontend tests pass, including the loading-state control. The later backend restart recovery implementation is described below.
+During a live GUI reload, the Dashboard temporarily displayed no device or session while the existing desktop process still owned a WayVNC child, an ADB reverse tunnel and a `TD-` headless output. The exact owned session was identified by the WayVNC child command line, local port and monitor name. Its ADB reverse mapping was removed, its WayVNC child was stopped, and the backend removed the virtual output after detecting the child exit. Verification showed only the physical `eDP-1` output and no ADB reverse mapping remained. The GUI now exposes **End session** while its snapshot is loading, so the backend cleanup command remains reachable if this state recurs. Three frontend tests pass, including the loading-state control. The later backend restart recovery implementation is described below.
 
 ## Crash recovery implementation — 2026-12-11
 
@@ -61,3 +61,7 @@ After the implementation and checks, a read-only inspection found only the physi
 Added one per-device checkbox, enabled by default. The backend launches AVNC only after verifying the USB tunnel and records ownership. Normal disconnect and app exit call Android `am force-stop com.gaurav.avnc` before removing the tunnel. The journal records AVNC ownership for unexpected backend exits; a later force-stop is attempted only when the recorded USB tunnel still exists. Force-stop closes the entire AVNC package, so the command is restricted to sessions for which automatic launch succeeded. If USB is unplugged first, the command cannot reach Android at that moment. The frontend preference test and Rust tests pass; a real AVNC launch and close cycle has not yet been performed.
 
 Final code checks: 15 Rust unit tests passed, 2 hardware tests ignored, 5 frontend tests passed, Clippy, ESLint, Prettier and `pnpm tauri build --no-bundle` passed. AppImage, DEB and RPM were regenerated with this setting.
+
+## English release preparation — 2026-12-11
+
+The public README, release notes, HTML document language, interface copy and frontend assertions were changed to English on `release/0.1.0`. `pnpm build`, `pnpm test` (5 passed), `pnpm lint`, `pnpm format:check` and `git diff --check` passed. `pnpm tauri build --bundles appimage,deb,rpm` completed, and the three newly generated packages passed `sha256sum -c SHA256SUMS`. Package installation and the AVNC image/input path were not tested in this pass.
