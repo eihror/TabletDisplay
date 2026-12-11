@@ -1,46 +1,47 @@
-# TabletDisplay 0.1.0 — Linux (pré-lançamento)
+# TabletDisplay 0.1.0 — Linux prerelease
 
-Esta versão prepara o MVP de desktop para **Linux x86_64 com Hyprland**. É um pré-lançamento porque o fluxo de imagem/entrada no AVNC e a instalação dos pacotes ainda precisam ser confirmados em hardware por usuários finais.
+This version prepares the desktop MVP for **Linux x86_64 with Hyprland**. It is a prerelease because the AVNC image and input path and package installation still need end-user hardware validation.
 
-## O que está implementado
+## Implemented
 
-- Descoberta ADB de dispositivos autorizados e descoberta de monitores Hyprland.
-- Modos espelhado e estendido, com saída headless criada pela sessão no modo estendido.
-- Configuração de resolução, escala, frequência e posição; prevenção de sobreposição com saídas existentes.
-- WayVNC em localhost, túnel USB ADB reverse e porta escolhida dinamicamente quando a preferida está ocupada.
-- Botões de conexão e desconexão, logs, preferências por dispositivo e opção de abrir/fechar AVNC automaticamente.
-- Registro de recursos da sessão para limpeza e tentativa de recuperação após reinicialização do backend.
+- ADB discovery of authorized devices and Hyprland monitor discovery.
+- Mirror and extend modes, with a session-owned headless output for extension.
+- Resolution, scale, refresh rate, and position configuration, including avoidance of existing outputs.
+- WayVNC bound to localhost, an ADB reverse USB tunnel, and dynamic port selection when the preferred port is busy.
+- Connect and disconnect controls, logs, per-device preferences, and optional automatic AVNC launch and close.
+- A session resource journal for cleanup and attempted recovery after a backend restart.
 
-## Arquivos para anexar à GitHub Release
+## Files to attach to the GitHub Release
 
-| Arquivo local em `release-dist/v0.1.0/` | Distribuição pretendida |
+| Local file in `release-dist/v0.1.0/` | Intended distribution |
 | --- | --- |
-| `TabletDisplay_0.1.0_amd64.AppImage` | Arch Linux e outras distribuições x86_64 com Hyprland |
-| `TabletDisplay_0.1.0_amd64.deb` | Debian/Ubuntu x86_64 com Hyprland |
-| `TabletDisplay-0.1.0-1.x86_64.rpm` | Fedora/RHEL x86_64 com Hyprland |
-| `SHA256SUMS` | Verificação dos três pacotes |
+| `TabletDisplay_0.1.0_amd64.AppImage` | Arch Linux and other x86_64 distributions with Hyprland |
+| `TabletDisplay_0.1.0_amd64.deb` | Debian/Ubuntu x86_64 with Hyprland |
+| `TabletDisplay-0.1.0-1.x86_64.rpm` | Fedora/RHEL x86_64 with Hyprland |
+| `SHA256SUMS` | Verification of all three packages |
 
-Os pacotes **não** são incluídos no Git. O AppImage excede o limite de 100 MB por arquivo do GitHub; os três instaladores devem ser publicados como assets da GitHub Release. O arquivo de checksums está versionado nesta pasta e copiado para `release-dist/v0.1.0/`. O diretório de distribuição local é ignorado pelo Git.
+The packages are **not** committed to Git. The AppImage exceeds GitHub's 100 MB per-file limit; publish all three installers as GitHub Release assets. `SHA256SUMS` is tracked in this directory and copied to `release-dist/v0.1.0/`. The local distribution directory is ignored by Git.
 
-## Instalação e uso
+## Install and use
 
-Siga o [README principal](../../README.md). Antes de abrir o aplicativo, instale `wayvnc`, `adb` e as regras USB da distribuição, e inicie uma sessão Hyprland. No Arch:
+Follow the [main README](../../README.md). Before launching TabletDisplay, install `wayvnc`, `adb`, and your distribution's USB rules, and start a Hyprland session. On Arch:
 
 ```bash
 sudo pacman -S wayvnc android-tools android-udev
 ```
 
-Para verificar os arquivos da release, mantenha os três pacotes e `SHA256SUMS` no mesmo diretório e execute `sha256sum -c SHA256SUMS`.
+Keep the three packages and `SHA256SUMS` in the same directory, then run `sha256sum -c SHA256SUMS` to verify the release files.
 
-## Validação e limitações
+## Validation and limitations
 
-O registro de testes está em [docs/VALIDATION.md](../../docs/VALIDATION.md). Criação e encerramento de sessões foram testados no computador de desenvolvimento. A exibição de imagem, entrada do AVNC, Wi-Fi desligado, ciclo automático do AVNC, recuperação após crash e instalação dos pacotes ainda não têm validação completa. Windows, multitouch real, caneta, áudio e codificação de vídeo própria não estão implementados.
+The test record is in [docs/VALIDATION.md](../../docs/VALIDATION.md). Session creation and cleanup were tested on the development computer. Image display, AVNC input, Wi-Fi-off operation, automatic AVNC lifecycle, crash recovery, and package installation still lack full validation. Windows, true multitouch, pen input, audio, and custom video encoding are not implemented.
 
-## Publicação pelo mantenedor
+## Maintainer publication steps
 
-1. Com a chave SSH `eihror` disponível no agente, envie `main` e `release/0.1.0` para `origin`.
-2. Crie a GitHub Release como **pre-release**, apontando para a branch `release/0.1.0`, com tag `v0.1.0`.
-3. Anexe os quatro arquivos de `release-dist/v0.1.0/`. Cole este texto nas notas da release.
-4. Após o upload, baixe os assets e confirme `sha256sum -c SHA256SUMS`.
+1. With the `eihror` SSH key loaded in an agent, push `release/0.1.0` to `origin`.
+2. Open a pull request from `release/0.1.0` into `main` and merge it.
+3. Create a **prerelease** with tag `v0.1.0`, targeting the merged `main` commit.
+4. Attach the four files from `release-dist/v0.1.0/` and use this file as the release notes.
+5. Download the published assets and verify them with `sha256sum -c SHA256SUMS`.
 
-O `origin` configurado é `eihror:eihror/TabletDisplay.git`. Nenhum `git push` nem publicação da GitHub Release faz parte do preparo local.
+The configured `origin` is `eihror:eihror/TabletDisplay.git`. Publication is performed by the maintainer.
